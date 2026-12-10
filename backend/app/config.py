@@ -15,3 +15,5 @@ class Config:
     DB_NAME = os.getenv("DB_NAME", "ev_chargehub")
     FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
     DEBUG = os.getenv("FLASK_DEBUG", "0") == "1"
+    SECRET_KEY = os.getenv("SECRET_KEY", "")
+    TOKEN_HOURS = 8
