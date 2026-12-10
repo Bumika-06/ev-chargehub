@@ -1,0 +1,1 @@
+﻿export const stations=[{id:101,name:'City Centre Charging',location:'Tumakuru',type:'DC',power:60},{id:102,name:'Highway EV Hub',location:'NH 48',type:'DC',power:120},{id:103,name:'Green Energy Station',location:'Tumakuru',type:'AC',power:22}]; export const slots=['09:00','10:00','11:00','14:00','15:00','16:00'];
