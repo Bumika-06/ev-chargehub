@@ -1,13 +1,1 @@
-﻿import { useParams } from "react-router-dom";
-
-export default function Booking() {
-  const { stationId } = useParams();
-
-  return (
-    <section className="page">
-      <h1>Reserve a Charging Slot</h1>
-      <p>Station ID: {stationId}</p>
-      <p>Booking functionality is coming soon.</p>
-    </section>
-  );
-}
+﻿import {useState} from 'react';import {useParams,useNavigate} from 'react-router-dom';import {stations,slots} from '../mock/stations';export default function Booking({bookings,add}){const {stationId}=useParams();const s=stations.find(s=>String(s.id)===stationId);const navigate=useNavigate();const [error,E]=useState('');const now=new Date();const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);function submit(e){e.preventDefault();const f=new FormData(e.currentTarget);const date=f.get('date'),time=f.get('time');if(new Date(date+'T'+time)<=new Date()){E('Choose a future time.');return;}if(bookings.some(b=>b.stationId===s.id&&b.date===date&&b.time===time&&b.status==='Reserved')){E('This demo slot is already reserved.');return;}add({id:crypto.randomUUID(),stationId:s.id,name:s.name,date,time,status:'Reserved'});navigate('/bookings');}return <section className="wrap">{s?<form className="card narrow" onSubmit={submit}><h1>Reserve a slot</h1><p>{s.name} · Demo only</p><label>Date<input type="date" name="date" min={today} required/></label><label>Time<select name="time" required>{slots.map(t=><option key={t}>{t}</option>)}</select></label><p role="alert">{error}</p><button className="button">Confirm demo reservation</button></form>:<h2>Station not found</h2>}</section>}

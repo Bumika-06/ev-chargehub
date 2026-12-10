@@ -1,9 +1,1 @@
-﻿export default function Dashboard() {
-  return (
-    <section className="page">
-      <h1>User Dashboard</h1>
-      <p>User information and booking overview
-        will be displayed here.</p>
-    </section>
-  );
-}
+﻿import {Link} from 'react-router-dom';export default function Dashboard({bookings}){return <section className="wrap"><h1>Your dashboard</h1><p>Demo overview · No account connected</p><div className="grid">{[['Total reservations',bookings.length],['Reserved',bookings.filter(b=>b.status==='Reserved').length],['Cancelled',bookings.filter(b=>b.status==='Cancelled').length]].map(([label,n])=><article className="card" key={label}><small>{label}</small><h1>{n}</h1></article>)}</div><div className="filters"><Link className="button" to="/stations">Find stations</Link><Link className="button" to="/bookings">My bookings</Link></div></section>}

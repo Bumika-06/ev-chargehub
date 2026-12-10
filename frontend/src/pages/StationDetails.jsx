@@ -1,13 +1,1 @@
-﻿import { useParams } from "react-router-dom";
-
-export default function StationDetails() {
-  const { id } = useParams();
-
-  return (
-    <section className="page">
-      <h1>Station Details</h1>
-      <p>Station ID: {id}</p>
-      <p>Charger availability is coming soon.</p>
-    </section>
-  );
-}
+﻿import {Link,useParams} from 'react-router-dom';import {stations,slots} from '../mock/stations';export default function StationDetails(){const {id}=useParams();const s=stations.find(s=>String(s.id)===id);return <section className="wrap"><Link to="/stations">← All stations</Link>{s?<article className="card"><h1>{s.name}</h1><p>{s.location} · {s.type} · {s.power} kW</p><h3>Sample charging times</h3><div className="filters">{slots.map(t=><span className="chip" key={t}>{t}</span>)}</div><p>Illustrative schedule, not live availability.</p><Link className="button" to={'/booking/'+id}>Reserve demo slot</Link></article>:<h2>Station not found</h2>}</section>}

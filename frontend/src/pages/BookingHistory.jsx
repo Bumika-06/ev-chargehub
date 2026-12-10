@@ -1,9 +1,1 @@
-﻿export default function BookingHistory() {
-  return (
-    <section className="page">
-      <h1>My Bookings</h1>
-      <p>Booking history and cancellation
-        are coming soon.</p>
-    </section>
-  );
-}
+﻿export default function BookingHistory({bookings,cancel}){return <section className="wrap"><h1>My bookings</h1><p>Demo reservations stored in this browser session.</p>{!bookings.length&&<p>No reservations yet.</p>}<div className="grid">{bookings.map(b=><article className="card" key={b.id}><h3>{b.name}</h3><p>{b.date} · {b.time}</p><p>{b.status}</p>{b.status==='Reserved'&&<button className="plain" onClick={()=>cancel(b.id)}>Cancel reservation</button>}</article>)}</div></section>}
