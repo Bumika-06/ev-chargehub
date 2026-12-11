@@ -1,1 +1,70 @@
-﻿import {useState} from 'react';import {useParams,useNavigate} from 'react-router-dom';import {stations,slots} from '../mock/stations';export default function Booking({bookings,add}){const {stationId}=useParams();const s=stations.find(s=>String(s.id)===stationId);const navigate=useNavigate();const [error,E]=useState('');const now=new Date();const today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);function submit(e){e.preventDefault();const f=new FormData(e.currentTarget);const date=f.get('date'),time=f.get('time');if(new Date(date+'T'+time)<=new Date()){E('Choose a future time.');return;}if(bookings.some(b=>b.stationId===s.id&&b.date===date&&b.time===time&&b.status==='Reserved')){E('This demo slot is already reserved.');return;}add({id:crypto.randomUUID(),stationId:s.id,name:s.name,date,time,status:'Reserved'});navigate('/bookings');}return <section className="wrap">{s?<form className="card narrow" onSubmit={submit}><h1>Reserve a slot</h1><p>{s.name} · Demo only</p><label>Date<input type="date" name="date" min={today} required/></label><label>Time<select name="time" required>{slots.map(t=><option key={t}>{t}</option>)}</select></label><p role="alert">{error}</p><button className="button">Confirm demo reservation</button></form>:<h2>Station not found</h2>}</section>}
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
+import { stationService } from '../services/stationService';
+import { bookingService } from '../services/bookingService';
+
+function localDateTimeValue(date) {
+  const offset = date.getTimezoneOffset();
+  return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 16);
+}
+
+export default function Booking() {
+  const { stationId } = useParams();
+  const [search] = useSearchParams();
+  const navigate = useNavigate();
+  const [data, setData] = useState(null);
+  const [chargerId, setChargerId] = useState(search.get('charger') || '');
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const now = new Date();
+    setStart(localDateTimeValue(new Date(now.getTime() + 60 * 60000)));
+    setEnd(localDateTimeValue(new Date(now.getTime() + 120 * 60000)));
+    let active = true;
+    stationService.details(stationId)
+      .then((r) => active && setData(r.data.data))
+      .catch(() => active && setError('Station not found or server unavailable.'));
+    return () => { active = false; };
+  }, [stationId]);
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!localStorage.getItem('ev_chargehub_token')) {
+      navigate('/login');
+      return;
+    }
+    if (!chargerId) { setError('Choose an available charger.'); return; }
+    setBusy(true); setError('');
+    try {
+      await bookingService.create({
+        charger_id: Number(chargerId),
+        start_time: `${start.replace('T', ' ')}:00`,
+        end_time: `${end.replace('T', ' ')}:00`,
+      });
+      navigate('/bookings');
+    } catch (e2) {
+      setError(e2.response?.data?.error?.message || 'Could not create booking.');
+    } finally { setBusy(false); }
+  }
+
+  if (!data) return <section className="wrap"><p>{error || 'Loading…'}</p></section>;
+  const available = data.chargers.filter((c) => c.status === 'available');
+  return <section className="wrap">
+    <form className="card narrow" onSubmit={submit}>
+      <h1>Reserve a charger</h1><p>{data.station.name} · {data.station.city}</p>
+      <label>Charger<select value={chargerId} onChange={(e) => setChargerId(e.target.value)} required>
+        <option value="">Select charger</option>
+        {available.map((c) => <option value={c.id} key={c.id}>{c.charger_code} · {c.connector_type} · {c.power_kw} kW · ₹{c.price_per_kwh}/kWh</option>)}
+      </select></label>
+      <label>Start time<input type="datetime-local" value={start} min={localDateTimeValue(new Date())} onChange={(e) => setStart(e.target.value)} required /></label>
+      <label>End time<input type="datetime-local" value={end} min={start} onChange={(e) => setEnd(e.target.value)} required /></label>
+      <p role="alert">{error}</p>
+      <button className="button" disabled={busy || !available.length}>{busy ? 'Reserving…' : 'Confirm reservation'}</button>
+      {!available.length && <p>No available chargers at this station.</p>}
+      <p><Link to={`/stations/${stationId}`}>Back to station</Link></p>
+    </form>
+  </section>;
+}
