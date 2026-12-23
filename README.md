@@ -238,7 +238,7 @@ Additional administrative and deployment testing should be performed according t
 
 ## 14. Repository
 
-GitHub: https://github.com/bhumika06br/ev-chargehub
+GitHub: https://github.com/Bumika-06/ev-chargehub
 
 ---
 
